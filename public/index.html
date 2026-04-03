@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Platform</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      padding: 15px;
+      margin: 10px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+    }
+
+    .nav button {
+      background: none;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="login" class="card">
+  <h2>Login</h2>
+  <input id="loginUser" placeholder="Email"><br>
+  <input id="loginPass" type="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+
+  <h3>Register</h3>
+  <input id="regUser" placeholder="Email"><br>
+  <input id="regPass" type="password" placeholder="Password"><br>
+  <button onclick="register()">Register</button>
+</div>
+
+<div id="app" style="display:none; padding-bottom:70px;">
+
+  <div id="homePage">
+    <div class="card">
+      <h2 id="user"></h2>
+      <p id="balance"></p>
+      <p id="level"></p>
+    </div>
+  </div>
+
+  <div id="tasksPage" style="display:none;">
+    <h2 style="padding:10px;">🎥 Tasks</h2>
+    <div id="tasks"></div>
+  </div>
+
+  <div id="profilePage" style="display:none;">
+    <div class="card">
+      <h2>Profile</h2>
+      <p id="profileUser"></p>
+      <p id="profileMoney"></p>
+
+      <button onclick="withdraw()">Withdraw</button>
+      <button onclick="resetUser()">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('tasks')">Tasks</button>
+    <button onclick="showPage('profile')">Profile</button>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

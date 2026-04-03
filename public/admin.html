@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: rgb(161, 160, 71);
+      text-align: center;
+      padding: 40px;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #22c55e;
+      color: white;
+      cursor: pointer;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 10px;
+    }
+
+    img {
+      width: 150px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <h2>🔐 Admin Login</h2>
+
+  <input id="adminUser" placeholder="Username"><br>
+  <input id="adminPass" type="password" placeholder="Password"><br>
+
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+  <h1>👑 Admin Dashboard</h1>
+
+  <h2>Users</h2>
+  <div id="users"></div>
+
+  <h2>Proofs</h2>
+  <div id="proofs"></div>
+</div>
+
+<script>
+
+// LOGIN
+async function login() {
+  let username = document.getElementById("adminUser").value;
+  let password = document.getElementById("adminPass").value;
+
+  let res = await fetch("/admin-login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ username, password })
+  });
+
+  let data = await res.json();
+
+  if (!data.success) {
+    alert("Wrong login");
+    return;
+  }
+
+  // ✅ SWITCH TO DASHBOARD
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+
+  loadUsers();
+  loadProofs();
+}
+
+// LOAD USERS
+async function loadUsers() {
+  let res = await fetch("/users");
+  let data = await res.json();
+
+  let container = document.getElementById("users");
+  container.innerHTML = "";
+
+  for (let u in data) {
+    let user = data[u];
+
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <p><b>${u}</b></p>
+      <p>Level: ${user.level}</p>
+      <p>Money: $${user.money}</p>
+    `;
+
+    container.appendChild(div);
+  }
+}
+
+// LOAD PROOFS
+async function loadProofs() {
+  let res = await fetch("/proofs");
+  let data = await res.json();
+
+  let container = document.getElementById("proofs");
+  container.innerHTML = "";
+
+  data.forEach(p => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <p>User: ${p.username}</p>
+      <p>Status: ${p.status}</p>
+      <img src="/uploads/${p.file}"><br>
+
+      <button onclick="approve('${p.username}')">Approve</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+// APPROVE
+async function approve(username) {
+  await fetch("/approve-proof", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ username })
+  });
+
+  alert("Approved!");
+  loadProofs();
+  loadUsers();
+}
+
+</script>
+
+</body>
+</html>

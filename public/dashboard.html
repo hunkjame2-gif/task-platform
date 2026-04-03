@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .add { background: green; color: white; }
+    .remove { background: red; color: white; }
+  </style>
+</head>
+
+<body>
+
+<h1 style="text-align:center;">Admin Dashboard</h1>
+
+<div id="users"></div>
+
+<script>
+
+// LOAD USERS
+async function loadUsers() {
+  let res = await fetch("/users");
+  let users = await res.json();
+
+  let container = document.getElementById("users");
+  container.innerHTML = "";
+
+  users.forEach(u => {
+    let card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${u.username}</h3>
+      <p>Level: ${u.level}</p>
+      <p>Money: $${u.money}</p>
+
+      <input id="amount_${u.username}" type="number" placeholder="Amount">
+
+      <button class="add" onclick="addMoney('${u.username}')">+ Add</button>
+      <button class="remove" onclick="removeMoney('${u.username}')">- Remove</button>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+// ADD MONEY
+async function addMoney(username) {
+  let amount = parseFloat(document.getElementById("amount_" + username).value);
+
+  let res = await fetch("/deposit", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ username, amount })
+  });
+
+  let data = await res.json();
+
+  if (data.success) {
+    alert("Money added!");
+    loadUsers();
+  }
+}
+
+// REMOVE MONEY
+async function removeMoney(username) {
+  let amount = parseFloat(document.getElementById("amount_" + username).value);
+
+  let res = await fetch("/remove-money", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ username, amount })
+  });
+
+  let data = await res.json();
+
+  if (data.success) {
+    alert("Money removed!");
+    loadUsers();
+  }
+}
+
+// AUTO LOAD
+loadUsers();
+setInterval(loadUsers, 5000);
+
+</script>
+
+</body>
+</html>
